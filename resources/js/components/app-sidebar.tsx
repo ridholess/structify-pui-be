@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, FileText, CheckSquare, Users } from 'lucide-react';
+import { BookOpen, FolderGit2, LayoutGrid, FileText, CheckSquare, Users, Headphones, ClipboardCheck } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -31,6 +31,16 @@ const mainNavItems: NavItem[] = [
         title: 'Questions Bank',
         href: '/questions',
         icon: CheckSquare,
+    },
+    {
+        title: 'Listening Audios',
+        href: '/listening-audios',
+        icon: Headphones,
+    },
+    {
+        title: 'Submissions',
+        href: '/responses',
+        icon: ClipboardCheck,
     },
     {
         title: 'Students',

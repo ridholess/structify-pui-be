@@ -17,4 +17,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/skills/{skill}/questions', [\App\Http\Controllers\Api\QuestionController::class, 'bySkill']);
     Route::post('/quiz-sessions', [\App\Http\Controllers\Api\QuizSessionController::class, 'store']);
     Route::get('/quiz-sessions', [\App\Http\Controllers\Api\QuizSessionController::class, 'history']);
+
+    Route::post('/responses', [\App\Http\Controllers\Api\QuizResponseController::class, 'store']);
+    Route::get('/responses', [\App\Http\Controllers\Api\QuizResponseController::class, 'index']);
+    Route::get('/responses/grouped', [\App\Http\Controllers\Api\QuizResponseController::class, 'groupedByStudent']);
+    Route::get('/responses/student/{userId}', [\App\Http\Controllers\Api\QuizResponseController::class, 'studentResponses']);
+    Route::put('/responses/{responseId}/review', [\App\Http\Controllers\Api\QuizResponseController::class, 'review']);
+    
+    Route::get('/leaderboard', [\App\Http\Controllers\Api\StatsController::class, 'leaderboard']);
+    Route::get('/statistics', [\App\Http\Controllers\Api\StatsController::class, 'progress']);
 });

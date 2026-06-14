@@ -21,5 +21,12 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed TOEFL question modules
+        $this->call([
+            ListeningTestSeeder::class,
+            WritingTestSeeder::class,
+            ReadingTestSeeder::class,
+        ]);
     }
 }

@@ -13,8 +13,8 @@ class QuestionController extends Controller
         // Allow the app to request a specific number of questions (default 10)
         $limit = $request->query('limit', 10);
 
-        // Fetch random questions for the quiz
-        $questions = $module->questions()->inRandomOrder()->limit($limit)->get();
+        // Fetch random questions for the quiz (with audio for listening items)
+        $questions = $module->questions()->with('audio')->inRandomOrder()->limit($limit)->get();
 
         return response()->json([
             'success' => true,
@@ -26,13 +26,20 @@ class QuestionController extends Controller
     public function bySkill(Request $request, $skill)
     {
         $limit = $request->query('limit', 10);
+        $skill = strtolower($skill);
 
-        $moduleIds = Module::where('title', 'like', $skill . '%')->pluck('id');
+        $query = \App\Models\Question::with(['module', 'audio'])
+            ->where('type', $skill);
 
-        $questions = \App\Models\Question::whereIn('module_id', $moduleIds)
-            ->inRandomOrder()
-            ->limit($limit)
-            ->get();
+        // Keep listening questions grouped by their shared audio clip;
+        // shuffle the other skills for variety.
+        if ($skill === 'listening') {
+            $query->orderBy('audio_id')->orderBy('id');
+        } else {
+            $query->inRandomOrder();
+        }
+
+        $questions = $query->limit($limit)->get();
 
         return response()->json([
             'success' => true,

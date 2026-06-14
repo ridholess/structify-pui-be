@@ -1,0 +1,112 @@
+[
+    {
+        "question_number": "1",
+        "transcript": "(Narrator) Question 1.\n(Man) Should I lock up the computer lab now before I go home?\n(Woman) Don't bother. I'm not leaving for a while\u2014I can check it on my way out.\n(Narrator) What will the woman probably do?",
+        "options": {
+            "A": "Lock the computer lab later",
+            "B": "Leave with the man",
+            "C": "Buy a new lock for the computer lab",
+            "D": "Show the man where the lab is"
+        },
+        "correct_answer": "A"
+    },
+    {
+        "question_number": "2",
+        "transcript": "(Narrator) Question 2.\n(Man) Do you mind if I turn the television off?\n(Woman) Well, I'm in the middle of watching a program.\n(Narrator) What does the woman imply?",
+        "options": {
+            "A": "The man should watch the program too.",
+            "B": "The man should leave the television on.",
+            "C": "The program will be over soon.",
+            "D": "She will watch television later."
+        },
+        "correct_answer": "B"
+    },
+    {
+        "question_number": "3",
+        "transcript": "(Narrator) Question 3.\n(Woman) I heard the math requirements for graduation are being charged.\n(Man) Yes. And I may be short one course.\n(Narrator) What does the man mean?",
+        "options": {
+            "A": "He is not sure what course to take.",
+            "B": "He may not meet the graduation requirements.",
+            "C": "The math course is too short.",
+            "D": "The graduation date has been changed."
+        },
+        "correct_answer": "B"
+    },
+    {
+        "question_number": "4",
+        "transcript": "(Narrator) Questions 4\u20137. Listen to part of a conversation between a student and a professor.\n(Man) Hi, Professor Adams. My name is Larry.\n(Woman) Hi, Larry. How can I help you?\n(Man) I was told that you place students in internships for various university programs.\n(Woman) Yes.\n(Man) Well, I'm interested in the internship at the university art museum... what responsibilities interns\n\t\t\t\t\thave, what qualifications they need to have...\n(Woman) Sorry, those positions are all filled for this year...\n(Man) Oh! But I just saw the announcement on the museum Web site this morning.\n(Woman) Unfortunately, the Web site is out of date.\n(Man) I want to do museum work after I graduate, and the job experience would look great on my r\u00e9sum\u00e9. Plus\n\t\t\t\t\tit's the only paid internship on campus.\n(Woman) I understand. However, there are some other ways to get some work experience, even if it's not\n\t\t\t\t\texactly what you want. For instance, the library is looking for student volunteers.\n(Man) The library? But...\n(Woman) Well, they're planning an exhibition of photographs documenting the history of the university. And\n\t\t\t\t\tthey're looking for student volunteers to help go through the archives and select images that'll show how\n\t\t\t\t\tthe university's changed over the last hundred years.\n(Man) Hmm...\n(Woman) Now that's only a four-week project, I think. And, of course, it's unpaid.\n(Man) But it would be something to put on my r\u00e9sum\u00e9...\n(Woman) Exactly. Why don't you read the job description\u2014it's posted on the library's Web site. If you're\n\t\t\t\t\tinterested, let me know, and I'll put in a good word for you with Emily Peterson. She's the library's\n\t\t\t\t\texhibitions director and will be interviewing applicants.\n(Man) OK, I'll do that right away.\n(Narrator) Question 4. What do the speakers mainly discuss?",
+        "options": {
+            "A": "Work opportunities for students",
+            "B": "The professor's work at the museum",
+            "C": "The man's qualifications for a job",
+            "D": "Possible careers for the man after he graduates"
+        },
+        "correct_answer": "A"
+    },
+    {
+        "question_number": "5",
+        "transcript": "(Narrator) Question 5. Why is the student disappointed?",
+        "options": {
+            "A": "He has to quit his job at the library.",
+            "B": "The professor will not allow him to take her class.",
+            "C": "The university recently closed its museum.",
+            "D": "The internship he wants is unavailable."
+        },
+        "correct_answer": "D"
+    },
+    {
+        "question_number": "6",
+        "transcript": "(Narrator) Question 6. What will be displayed in the exhibition at the university library?",
+        "options": {
+            "A": "Rare books",
+            "B": "Paintings",
+            "C": "Photographs",
+            "D": "Historical reports"
+        },
+        "correct_answer": "C"
+    },
+    {
+        "question_number": "7",
+        "transcript": "(Narrator) Question 7. What can be inferred about the library's exhibitions director, Emily Peterson?",
+        "options": {
+            "A": "She will select the library's volunteers.",
+            "B": "She studied art with the student's professor.",
+            "C": "She used to work at the art museum.",
+            "D": "She joined the library staff recently."
+        },
+        "correct_answer": "A"
+    },
+    {
+        "question_number": "8",
+        "transcript": "(Narrator) Questions 8\u201310. Listen to a talk in an animal behavior class.\n(Man) Today's discussion is about a common animal reaction\u2014the yawn. The dictionary defines a yawn as \"an\n\t\t\t\t\tinvoluntary reaction to fatigue or boredom.\" That's certainly true for human yawns, but not necessarily for\n\t\t\t\t\tanimal yawns. The action can have quite different meanings in different species.\nFor example, some animals yawn to intimidate intruders on their territory. Fish and lizards are examples of\n\t\t\t\t\tthis. Hippos use yawns when they want to settle a quarrel. Observers have seem two hippos yawn at each other\n\t\t\t\t\tfor as long as two hours before they stop quarreling.\nAs for social animals like baboons or lions\u2014they yawn to establish the pecking order within social groups,\n\t\t\t\t\tand lions often yawn to calm social tensions. Sometimes animals yawn for a strictly physiological\n\t\t\t\t\treason\u2014that is, to increase oxygen levels. And curiously enough, when they yawn for a physical reason like\n\t\t\t\t\tthat, they do what humans do\u2014they try to stifle the yawn by looking away or by covering their mouths.\n(Narrator) Question 8. What is the speaker's main point?",
+        "options": {
+            "A": "Animals yawn for a number of reasons.",
+            "B": "Yawning results only from fatigue or boredom.",
+            "C": "Human yawns are the same as those of other animals.",
+            "D": "Only social animals yawn."
+        },
+        "correct_answer": "A"
+    },
+    {
+        "question_number": "9",
+        "transcript": "(Narrator) Question 9. According to the speaker, when are hippos likely to yawn?",
+        "options": {
+            "A": "When they are swimming",
+            "B": "When they are quarreling",
+            "C": "When they are socializing",
+            "D": "When they are eating"
+        },
+        "correct_answer": "B"
+    },
+    {
+        "question_number": "10",
+        "transcript": "(Narrator) Question 10. What physiological reason for yawning is mentioned?",
+        "options": {
+            "A": "To exercise the jaw muscles",
+            "B": "To eliminate fatigue",
+            "C": "To get greater strength for attacking",
+            "D": "To gain more oxygen"
+        },
+        "correct_answer": "D"
+    }
+]

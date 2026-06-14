@@ -1,17 +1,51 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Head, Link, useForm, router } from '@inertiajs/react';
-import { CheckSquare, Plus, Edit, Trash2 } from 'lucide-react';
+import { CheckSquare, Plus, Edit, Trash2, Search, X } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 
-export default function QuestionsIndex({ questions, modules }: any) {
+export default function QuestionsIndex({ questions, modules, audios, filters }: any) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingQuestion, setEditingQuestion] = useState<any>(null);
 
-    const { data, setData, post, put, reset, errors, processing } = useForm({
+    // ── Filters ──────────────────────────────────────────────
+    const [search, setSearch] = useState(filters?.search ?? '');
+    const isFirstRender = useRef(true);
+
+    const applyFilters = (next: Record<string, string>) => {
+        const params = {
+            search: filters?.search ?? '',
+            type: filters?.type ?? '',
+            module_id: filters?.module_id ?? '',
+            ...next,
+        };
+        // Drop empty values to keep the URL clean.
+        Object.keys(params).forEach((k) => params[k] === '' && delete params[k]);
+        router.get('/questions', params, { preserveState: true, preserveScroll: true, replace: true });
+    };
+
+    // Debounce the search box so we don't fire a request on every keystroke.
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => applyFilters({ search }), 400);
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
+
+    const hasActiveFilters = Boolean(filters?.search || filters?.type || filters?.module_id);
+
+    const clearFilters = () => {
+        setSearch('');
+        router.get('/questions', {}, { preserveState: true, preserveScroll: true, replace: true });
+    };
+
+    const { data, setData, post, reset, transform, errors, processing } = useForm({
         module_id: '',
         type: 'reading',
         question: '',
@@ -20,6 +54,8 @@ export default function QuestionsIndex({ questions, modules }: any) {
         option_c: '',
         option_d: '',
         correct_answer: 'A',
+        audio_id: '',
+        audio: null as File | null,
     });
 
     const openCreateModal = () => {
@@ -39,18 +75,26 @@ export default function QuestionsIndex({ questions, modules }: any) {
             option_c: q.option_c || '',
             option_d: q.option_d || '',
             correct_answer: q.correct_answer || 'A',
+            audio_id: q.audio_id || '',
+            audio: null,
         });
         setIsModalOpen(true);
     };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        // A per-question clip can be uploaded, so use multipart. PHP can't parse
+        // multipart on PUT, so edits go out as POST with a spoofed _method.
         if (editingQuestion) {
-            put(`/questions/${editingQuestion.id}`, {
+            transform((d) => ({ ...d, _method: 'put' }));
+            post(`/questions/${editingQuestion.id}`, {
+                forceFormData: true,
                 onSuccess: () => setIsModalOpen(false),
             });
         } else {
+            transform((d) => d);
             post('/questions', {
+                forceFormData: true,
                 onSuccess: () => setIsModalOpen(false),
             });
         }
@@ -74,10 +118,53 @@ export default function QuestionsIndex({ questions, modules }: any) {
                     </div>
                     <button 
                         onClick={openCreateModal}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#10A0F7] to-[#01E8AD] text-white text-sm font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-linear-to-r from-[#10A0F7] to-[#01E8AD] text-white text-sm font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
                         <Plus className="w-4 h-4" />
                         Add Question
                     </button>
+                </div>
+
+                {/* Filters */}
+                <div className="flex flex-col md:flex-row gap-3 md:items-center mt-2">
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <input
+                            type="text"
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                            placeholder="Search question text..."
+                            className="h-9 w-full rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white pl-9 pr-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        />
+                    </div>
+                    <select
+                        className="h-9 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        value={filters?.type ?? ''}
+                        onChange={e => applyFilters({ type: e.target.value })}
+                    >
+                        <option value="">All Types</option>
+                        <option value="reading">Reading</option>
+                        <option value="listening">Listening</option>
+                        <option value="speaking">Speaking</option>
+                        <option value="writing">Writing</option>
+                    </select>
+                    <select
+                        className="h-9 rounded-md border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        value={filters?.module_id ?? ''}
+                        onChange={e => applyFilters({ module_id: e.target.value })}
+                    >
+                        <option value="">All Modules</option>
+                        {modules.map((m: any) => (
+                            <option key={m.id} value={m.id}>{m.title}</option>
+                        ))}
+                    </select>
+                    {hasActiveFilters && (
+                        <button
+                            onClick={clearFilters}
+                            className="flex items-center gap-1 h-9 px-3 rounded-md text-sm text-gray-500 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                        >
+                            <X className="w-4 h-4" /> Clear
+                        </button>
+                    )}
                 </div>
 
                 {/* Table */}
@@ -99,9 +186,15 @@ export default function QuestionsIndex({ questions, modules }: any) {
                                             <div className="line-clamp-2" title={q.question}>
                                                 {q.question}
                                             </div>
-                                            {q.type === 'reading' && (
+                                            {['reading', 'listening'].includes(q.type) && q.correct_answer && (
                                                 <div className="text-xs text-[#43B275] font-semibold mt-1">
                                                     Ans: {q.correct_answer}
+                                                </div>
+                                            )}
+                                            {q.type === 'listening' && (q.audio_url || q.audio?.audio_url) && (
+                                                <div className="mt-2">
+                                                    <div className="text-xs text-gray-400 mb-1">🔊 {q.audio?.title ?? 'Listening'}</div>
+                                                    <audio controls src={q.audio_url ?? q.audio.audio_url} className="h-8 w-56 max-w-full" />
                                                 </div>
                                             )}
                                         </td>
@@ -174,6 +267,8 @@ export default function QuestionsIndex({ questions, modules }: any) {
                                 >
                                     <option value="reading">Reading</option>
                                     <option value="speaking">Speaking</option>
+                                    <option value="writing">Writing</option>
+                                    <option value="listening">Listening</option>
                                 </select>
                                 {errors.type && <div className="text-red-500 text-sm">{errors.type as string}</div>}
                             </div>
@@ -189,7 +284,46 @@ export default function QuestionsIndex({ questions, modules }: any) {
                             {errors.question && <div className="text-red-500 text-sm">{errors.question as string}</div>}
                         </div>
 
-                        {data.type === 'reading' && (
+                        {data.type === 'listening' && (
+                            <div className="space-y-4 border-t pt-4 mt-4 border-gray-100 dark:border-gray-700">
+                                <div className="space-y-2">
+                                    <Label>Section (shared audio group)</Label>
+                                    <select
+                                        className="flex h-9 w-full rounded-md border border-input bg-white dark:bg-gray-800 dark:text-white px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        value={data.audio_id}
+                                        onChange={e => setData('audio_id', e.target.value)}
+                                    >
+                                        <option value="" disabled>Select a section</option>
+                                        {audios.map((a: any) => (
+                                            <option key={a.id} value={a.id}>{a.title}</option>
+                                        ))}
+                                    </select>
+                                    <p className="text-xs text-gray-400">
+                                        Multiple questions can share one section/direction. Manage sections in the
+                                        {' '}<a href="/listening-audios" className="text-[#10A0F7] font-medium">Listening Audios</a>{' '}
+                                        page.
+                                    </p>
+                                    {errors.audio_id && <div className="text-red-500 text-sm">{errors.audio_id as string}</div>}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label>Question Audio Clip (optional)</Label>
+                                    <input
+                                        type="file"
+                                        accept="audio/*"
+                                        onChange={e => setData('audio', e.target.files?.[0] ?? null)}
+                                        className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-4 file:rounded-md file:border-0 file:bg-[#10A0F7]/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#10A0F7] hover:file:bg-[#10A0F7]/20"
+                                    />
+                                    <p className="text-xs text-gray-400">This question's own clip. MP3, WAV, M4A, AAC or OGG. Max 10 MB.{editingQuestion ? ' Leave empty to keep the current clip.' : ''}</p>
+                                    {editingQuestion?.audio_url && !data.audio && (
+                                        <audio controls src={editingQuestion.audio_url} className="mt-2 w-full" />
+                                    )}
+                                    {errors.audio && <div className="text-red-500 text-sm">{errors.audio as string}</div>}
+                                </div>
+                            </div>
+                        )}
+
+                        {['reading', 'listening'].includes(data.type) && (
                             <div className="space-y-4 border-t pt-4 mt-4 border-gray-100 dark:border-gray-700">
                                 <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Multiple Choice Options</h3>
                                 <div className="grid grid-cols-2 gap-4">

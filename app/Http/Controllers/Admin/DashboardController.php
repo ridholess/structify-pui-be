@@ -34,6 +34,9 @@ class DashboardController extends Controller
                 ];
             });
 
+        // Get performance trend data for the last 12 months
+        $performanceTrend = $this->getPerformanceTrend();
+
         return Inertia::render('dashboard', [
             'stats' => [
                 'totalStudents' => number_format($totalStudents),
@@ -41,7 +44,39 @@ class DashboardController extends Controller
                 'avgScore' => number_format($avgScore, 1),
                 'completionRate' => $completionRate . '%',
             ],
-            'activities' => $recentActivities
+            'activities' => $recentActivities,
+            'performanceTrend' => $performanceTrend,
         ]);
+    }
+
+    /**
+     * Get average student performance for the last 12 months
+     */
+    private function getPerformanceTrend()
+    {
+        $months = [];
+        $data = [];
+
+        // Generate last 12 months
+        for ($i = 11; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $monthKey = $date->format('Y-m');
+            $monthLabel = $date->format('M');
+            
+            // Get average score for completed sessions in this month
+            $avgScore = QuizSession::where('status', 'completed')
+                ->whereNotNull('score')
+                ->whereYear('created_at', $date->year)
+                ->whereMonth('created_at', $date->month)
+                ->avg('score');
+
+            $months[] = $monthLabel;
+            $data[] = $avgScore ? round($avgScore, 1) : 0;
+        }
+
+        return [
+            'labels' => $months,
+            'data' => $data,
+        ];
     }
 }

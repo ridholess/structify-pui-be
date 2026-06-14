@@ -13,8 +13,13 @@ class QuizSessionController extends Controller
         $request->validate([
             'module_id' => 'required|exists:modules,id',
             'score' => 'required|integer',
+            'answers' => 'sometimes|array',
+            'answers.*.question_id' => 'required_with:answers|exists:questions,id',
+            'answers.*.user_answer' => 'required_with:answers|in:A,B,C,D',
+            'answers.*.is_correct' => 'required_with:answers|boolean',
         ]);
 
+        // Create quiz session
         $quizSession = QuizSession::create([
             'user_id' => $request->user()->id,
             'module_id' => $request->module_id,
@@ -23,6 +28,18 @@ class QuizSessionController extends Controller
             'end_time' => now(),
             'status' => 'completed',
         ]);
+
+        // Store individual answers if provided
+        if ($request->has('answers') && is_array($request->answers)) {
+            foreach ($request->answers as $answer) {
+                \App\Models\UserAnswer::create([
+                    'quiz_session_id' => $quizSession->id,
+                    'question_id' => $answer['question_id'],
+                    'user_answer' => $answer['user_answer'],
+                    'is_correct' => $answer['is_correct'],
+                ]);
+            }
+        }
 
         return response()->json([
             'success' => true,

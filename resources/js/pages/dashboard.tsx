@@ -2,7 +2,10 @@ import { Head } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 import { Users, FileText, CheckCircle, TrendingUp, Activity, BarChart3 } from 'lucide-react';
 
-export default function Dashboard({ stats, activities }: any) {
+export default function Dashboard({ stats, activities, performanceTrend }: any) {
+    // Calculate max value for chart scaling
+    const maxScore = performanceTrend?.data ? Math.max(...performanceTrend.data, 100) : 100;
+    
     return (
         <>
             <Head title="Admin Dashboard" />
@@ -64,17 +67,51 @@ export default function Dashboard({ stats, activities }: any) {
                                 <BarChart3 className="w-5 h-5 text-gray-500" />
                                 Student Performance Trend
                             </h2>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">Last 12 months</span>
                         </div>
-                        {/* Fake Chart / Placeholder for aesthetics */}
-                        <div className="relative h-[300px] w-full rounded-xl flex items-end justify-between px-2 gap-2 pb-4 pt-10 border-b border-gray-100 dark:border-gray-700">
-                            {[40, 70, 45, 90, 65, 85, 100, 75, 50, 80, 60, 95].map((h, i) => (
-                                <div key={i} className="w-full relative group flex flex-col justify-end h-full">
-                                    <div 
-                                        className="w-full bg-gradient-to-t from-[#01E8AD] to-[#10A0F7] rounded-t-md opacity-80 group-hover:opacity-100 transition-all cursor-pointer"
-                                        style={{ height: `${h}%` }}
-                                    />
+                        
+                        {/* Chart */}
+                        <div className="relative h-[300px] w-full rounded-xl">
+                            {performanceTrend && performanceTrend.data && performanceTrend.data.length > 0 ? (
+                                <div className="flex items-end justify-between h-full px-2 gap-2 pb-8 pt-4 border-b border-gray-100 dark:border-gray-700">
+                                    {performanceTrend.data.map((score: number, i: number) => {
+                                        const height = maxScore > 0 ? (score / maxScore) * 100 : 0;
+                                        return (
+                                            <div key={i} className="w-full relative group flex flex-col justify-end h-full">
+                                                {/* Tooltip */}
+                                                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                                                    <div className="bg-gray-900 dark:bg-gray-700 text-white text-xs rounded-lg py-1.5 px-2.5 whitespace-nowrap shadow-lg">
+                                                        <div className="font-semibold">{performanceTrend.labels[i]}</div>
+                                                        <div className="text-[#01E8AD]">{score > 0 ? score.toFixed(1) : 'No data'}</div>
+                                                    </div>
+                                                </div>
+                                                
+                                                {/* Bar */}
+                                                <div 
+                                                    className={`w-full rounded-t-md transition-all cursor-pointer ${
+                                                        score > 0 
+                                                            ? 'bg-gradient-to-t from-[#01E8AD] to-[#10A0F7] opacity-80 group-hover:opacity-100' 
+                                                            : 'bg-gray-200 dark:bg-gray-700 opacity-30'
+                                                    }`}
+                                                    style={{ height: `${height}%`, minHeight: score > 0 ? '4px' : '2px' }}
+                                                />
+                                                
+                                                {/* Label */}
+                                                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs text-gray-500 dark:text-gray-400">
+                                                    {performanceTrend.labels[i]}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
-                            ))}
+                            ) : (
+                                <div className="flex items-center justify-center h-full">
+                                    <div className="text-center">
+                                        <BarChart3 className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+                                        <p className="text-gray-500 dark:text-gray-400 text-sm">No performance data available yet</p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
